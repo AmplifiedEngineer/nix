@@ -19,7 +19,7 @@ Upgrade with `nix profile upgrade playbook`. You do not need `pbtop` if you have
 
 ## What the flake does
 
-The flake fetches the prebuilt release binary for `x86_64-linux`, `aarch64-linux`, `x86_64-darwin` or `aarch64-darwin` and checks it against a fixed hash. It does not build from source. `pbtop` is the same binary installed under that name, which starts the dashboard.
+The flake fetches the prebuilt release binary for `x86_64-linux`, `aarch64-linux` or `aarch64-darwin` and checks it against a fixed hash. It does not build from source. `pbtop` is the same binary installed under that name, which starts the dashboard.
 
 The `pbdoc` document converter is not part of the flake. Use Homebrew or `install.sh` if you need `playbook doc`.
 
