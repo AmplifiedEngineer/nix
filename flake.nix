@@ -23,7 +23,6 @@
         version = "0.45.0";
         x86_64-linux = "sha256-ps5m3tD7hHNdRAsBNKY7zf5ruFXozcLHXyURPQSo7IE=";
         aarch64-linux = "sha256-R6I8NnJWsJdTDvg9hFRAws2NTyRg15NtTEYenkRMxi4=";
-        x86_64-darwin = "sha256-y5f7HE2+/NC6FTKp1AffilIK5RkfQt1e3vLYvkcQtdw=";
         aarch64-darwin = "sha256-Wtw911qga56FvCfoqOQXcQ+Dx1BbBCy6jH7+axfnjjQ=";
       };
 
@@ -31,7 +30,6 @@
       targets = {
         x86_64-linux = "x86_64-unknown-linux-musl";
         aarch64-linux = "aarch64-unknown-linux-musl";
-        x86_64-darwin = "x86_64-apple-darwin";
         aarch64-darwin = "aarch64-apple-darwin";
       };
 
