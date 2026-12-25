@@ -49,14 +49,17 @@ jobs:
 
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
+      - name: Test the aetop update script
+        run: .github/scripts/test-update-aetop.sh
+
       - name: Check the flake
         run: nix flake check --all-systems --no-build
 
       - name: Build and run the package
         run: |
           set -euo pipefail
-          version="$(sed -n 's/^ *version = "\(.*\)";$/\1/p' flake.nix | head -n 1)"
-          for name in playbook; do
+          for name in playbook aetop; do
+            version="$(nix eval --raw ".#$name.version")"
             out="$(nix build ".#$name" --no-link --print-out-paths)"
             got="$("$out/bin/$name" --version)"
             [ "${got##* }" = "$version" ] \

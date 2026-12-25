@@ -1,0 +1,125 @@
+# SPDX-FileCopyrightText: 2026 Igor Santos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Moves aetop.json to the latest aetop release through a pull request. The aetop
+# release starts it, and the schedule picks up a release that start missed.
+# playbook is not handled here: its own release opens the pull request.
+
+name: release
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # The attestation check compares this name with upper and lower case.
+  SOURCE_REPO: AmplifiedEngineer/aetop
+  FILE: aetop.json
+
+jobs:
+  aetop:
+    name: aetop
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Holds the GitHub App credentials.
+    environment:
+      name: cicd
+      deployment: false
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the flake
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the latest release and write its hashes
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo "$SOURCE_REPO" --json tagName --jq .tagName)"
+          version="${tag#v}"
+          have="$(jq -er .version "$FILE")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "outdated=false" >> "$GITHUB_OUTPUT"
+          if [ "$have" = "$version" ]; then
+            echo "$FILE is current at $have."
+            exit 0
+          fi
+          # A release marked as bad makes an older one the latest.
+          if [ "$(printf '%s\n%s\n' "$have" "$version" | sort -V | tail -n 1)" = "$have" ]; then
+            echo "::warning::$FILE is at $have, newer than the latest release $version. Not downgrading."
+            exit 0
+          fi
+          cd "$RUNNER_TEMP"
+          gh release download "$tag" --repo "$SOURCE_REPO" --pattern SHA256SUMS
+          gh attestation verify SHA256SUMS --repo "$SOURCE_REPO" --source-ref "refs/tags/$tag" \
+            --signer-workflow "$SOURCE_REPO/.github/workflows/release.yml" >/dev/null
+          cd "$GITHUB_WORKSPACE"
+          .github/scripts/update-aetop.sh "$version" "$RUNNER_TEMP/SHA256SUMS" "$FILE"
+          echo "outdated=true" >> "$GITHUB_OUTPUT"
+
+      # GitHub starts no checks for a pull request that the workflow token opens.
+      - name: Create the app token
+        if: steps.update.outputs.outdated == 'true'
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open the pull request and turn on auto-merge
+        if: steps.update.outputs.outdated == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          set -euo pipefail
+          branch="release/aetop-v$VERSION"
+          title="chore(release): aetop $VERSION"
+
+          # An open pull request waits for its checks or for a person.
+          open_pr="$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$open_pr" ]; then
+            echo "::warning::pull request #$open_pr for $branch is still open. Leaving it alone."
+            exit 0
+          fi
+
+          # Drop a branch left behind by a failed run.
+          if gh api "repos/$REPO/git/ref/heads/$branch" >/dev/null 2>&1; then
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$branch"
+          fi
+
+          # GitHub signs commits made through createCommitOnBranch.
+          head="$(git rev-parse HEAD)"
+          gh api -X POST "repos/$REPO/git/refs" -f "ref=refs/heads/$branch" -f "sha=$head" >/dev/null
+          jq -n --arg repo "$REPO" --arg branch "$branch" --arg head "$head" --arg msg "$title" \
+            --arg path "$FILE" --rawfile content "$FILE" \
+            '{query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: $branch},
+                message: {headline: $msg},
+                expectedHeadOid: $head,
+                fileChanges: {additions: [{path: $path, contents: ($content | @base64)}]}
+              }}}' > "$RUNNER_TEMP/commit.json"
+          oid="$(gh api graphql --input "$RUNNER_TEMP/commit.json" --jq '.data.createCommitOnBranch.commit.oid // empty')"
+          [ -n "$oid" ] || { echo "::error::GitHub did not create the commit on $branch. Run again." >&2; exit 1; }
+
+          pr="$(gh api -X POST "repos/$REPO/pulls" -f "title=$title" -f "head=$branch" -f base=main \
+            -f "body=Moves aetop to $VERSION, with the hashes from the attested SHA256SUMS of the release. It merges once the checks pass." \
+            --jq .number)"
+          gh pr merge "$pr" --repo "$REPO" --auto
+          echo "Opened pull request #$pr. It merges when the required checks pass." | tee -a "$GITHUB_STEP_SUMMARY"
