@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Check what changed
         id: changes
-        uses: AmplifiedEngineer/workflows/ci/changes@049197f8b8458724343f414789b1269378b7619a # v0.8.1
+        uses: AmplifiedEngineer/workflows/ci/changes@6631d8c62948fc84c05b8777f963c8fa304c56f3 # v0.8.4
 
   build:
     name: build (${{ matrix.os }})
@@ -77,7 +77,7 @@ jobs:
     name: zizmor
     permissions:
       contents: read
-    uses: AmplifiedEngineer/workflows/.github/workflows/zizmor.yml@049197f8b8458724343f414789b1269378b7619a # v0.8.1
+    uses: AmplifiedEngineer/workflows/.github/workflows/zizmor.yml@6631d8c62948fc84c05b8777f963c8fa304c56f3 # v0.8.4
 
   # Users install from main, so a merge is a release and needs the Linux builds.
   # Both gates need always(): a failed job would skip them, and GitHub counts a
@@ -90,7 +90,7 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: AmplifiedEngineer/workflows/ci/gate@049197f8b8458724343f414789b1269378b7619a # v0.8.1
+      - uses: AmplifiedEngineer/workflows/ci/gate@6631d8c62948fc84c05b8777f963c8fa304c56f3 # v0.8.4
         with:
           needs: ${{ toJSON(needs) }}
           allow-skipped: "true"
@@ -103,7 +103,7 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: AmplifiedEngineer/workflows/ci/gate@049197f8b8458724343f414789b1269378b7619a # v0.8.1
+      - uses: AmplifiedEngineer/workflows/ci/gate@6631d8c62948fc84c05b8777f963c8fa304c56f3 # v0.8.4
         with:
           needs: ${{ toJSON(needs) }}
           allow-skipped: ${{ github.ref != 'refs/heads/main' }}
