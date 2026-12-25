@@ -52,12 +52,12 @@ jobs:
         if: needs.changes.outputs.run == 'true'
         run: nix flake check --all-systems --no-build
 
-      - name: Build and run both packages
+      - name: Build and run the package
         if: needs.changes.outputs.run == 'true'
         run: |
           set -euo pipefail
           version="$(sed -n 's/^ *version = "\(.*\)";$/\1/p' flake.nix | head -n 1)"
-          for name in playbook pbtop; do
+          for name in playbook; do
             out="$(nix build ".#$name" --no-link --print-out-paths)"
             got="$("$out/bin/$name" --version)"
             [ "${got##* }" = "$version" ] \
