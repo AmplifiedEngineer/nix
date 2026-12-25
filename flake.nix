@@ -1,17 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Igor Santos
 # SPDX-License-Identifier: Apache-2.0
 #
-# The playbook binary from the GitHub release, checked against a fixed hash.
+# The playbook and aetop binaries from their GitHub releases, each checked
+# against a fixed hash.
 #
 #   nix run github:amplifiedengineer/nix#playbook -- --version
 #   nix profile install github:amplifiedengineer/nix#playbook
+#   nix profile install github:amplifiedengineer/nix#aetop
 #
 # The release workflow of amplifiedengineer/playbook rewrites the releases
 # block below after each release (scripts/render-flake.sh in that repository)
 # and opens a pull request here for it. Nothing else in this file is touched
-# by it.
+# by it. The aetop version and hashes are in aetop.json, which
+# .github/workflows/release.yml writes.
 {
-  description = "playbook: an engineering playbook for Claude Code";
+  description = "playbook and aetop: tools for Claude Code and Codex";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
@@ -24,6 +27,8 @@
         aarch64-linux = "sha256-R6I8NnJWsJdTDvg9hFRAws2NTyRg15NtTEYenkRMxi4=";
         aarch64-darwin = "sha256-Wtw911qga56FvCfoqOQXcQ+Dx1BbBCy6jH7+axfnjjQ=";
       };
+
+      aetopRelease = nixpkgs.lib.importJSON ./aetop.json;
 
       # The release target of each Nix system. Linux is static musl.
       targets = {
@@ -68,10 +73,44 @@
             sourceProvenance = [ nixpkgs.lib.sourceTypes.binaryNativeCode ];
           };
         };
+
+      # The archive holds the aetop binary alone.
+      aetopPackage = system: pkgs:
+        pkgs.stdenvNoCC.mkDerivation {
+          pname = "aetop";
+          inherit (aetopRelease) version;
+
+          src = pkgs.fetchurl {
+            url = "https://github.com/amplifiedengineer/aetop/releases/download/v${aetopRelease.version}/aetop-${aetopRelease.version}-${targets.${system}}.tar.gz";
+            hash = aetopRelease.hashes.${system};
+          };
+
+          sourceRoot = ".";
+          dontConfigure = true;
+          dontBuild = true;
+          dontStrip = true;
+          dontFixup = true;
+
+          installPhase = ''
+            runHook preInstall
+            install -Dm755 aetop "$out/bin/aetop"
+            runHook postInstall
+          '';
+
+          meta = {
+            description = "Terminal dashboard of Claude Code and Codex usage";
+            homepage = "https://github.com/amplifiedengineer/aetop";
+            license = nixpkgs.lib.licenses.asl20;
+            mainProgram = "aetop";
+            platforms = systems;
+            sourceProvenance = [ nixpkgs.lib.sourceTypes.binaryNativeCode ];
+          };
+        };
     in
     {
       packages = forAllSystems (system: pkgs: rec {
         playbook = package "playbook" system pkgs;
+        aetop = aetopPackage system pkgs;
         default = playbook;
       });
 
@@ -79,6 +118,10 @@
         playbook = {
           type = "app";
           program = "${self.packages.${system}.playbook}/bin/playbook";
+        };
+        aetop = {
+          type = "app";
+          program = "${self.packages.${system}.aetop}/bin/aetop";
         };
         default = playbook;
       });
