@@ -13,47 +13,46 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  group: tests-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # A push to main always finishes, so main always has a full result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
+    name: changes
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # lists the changed files
     outputs:
       run: ${{ steps.changes.outputs.run }}
     steps:
       - name: Check what changed
         id: changes
-        uses: AmplifiedEngineer/workflows/ci/changes@06b118945b420c5065e79598c45f1cee1db84e5b # v0.3.0
+        uses: AmplifiedEngineer/workflows/ci/changes@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
 
   build:
+    name: build (${{ matrix.os }})
     needs: changes
+    if: needs.changes.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
-    # A docs-only change skips the steps, not the job, so the matrix check names still
-    # report. The macOS leg then runs on Linux to avoid waiting for a scarce runner.
-    runs-on: ${{ (needs.changes.outputs.run != 'true' && matrix.os == 'macos-latest') && 'ubuntu-latest' || matrix.os }}
-    steps:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps: &build-steps
       - name: Check out the flake
-        if: needs.changes.outputs.run == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-        if: needs.changes.outputs.run == 'true'
 
       - name: Check the flake
-        if: needs.changes.outputs.run == 'true'
         run: nix flake check --all-systems --no-build
 
       - name: Build and run the package
-        if: needs.changes.outputs.run == 'true'
         run: |
           set -euo pipefail
           version="$(sed -n 's/^ *version = "\(.*\)";$/\1/p' flake.nix | head -n 1)"
@@ -64,3 +63,47 @@ jobs:
               || { echo "::error::$name says '$got', not $version." >&2; exit 1; }
             echo "$name: $got"
           done
+
+  # Apart from the Linux jobs, so that a missing macOS runner does not block a merge.
+  build-macos:
+    name: build (macos-latest)
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps: *build-steps
+
+  zizmor:
+    name: zizmor
+    permissions:
+      contents: read
+    uses: AmplifiedEngineer/workflows/.github/workflows/zizmor.yml@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
+
+  # Users install from main, so a merge is a release and needs the Linux builds.
+  # Both gates need always(): a failed job would skip them, and GitHub counts a
+  # skipped check as passed.
+  pr-gate:
+    name: pr-gate
+    if: always()
+    needs: [changes, zizmor, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: AmplifiedEngineer/workflows/ci/gate@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
+        with:
+          needs: ${{ toJSON(needs) }}
+          allow-skipped: "true"
+
+  release-gate:
+    name: ${{ github.ref == 'refs/heads/main' && 'release-gate' || 'release-gate (preview)' }}
+    if: always()
+    needs: [changes, zizmor, build, build-macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: AmplifiedEngineer/workflows/ci/gate@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
+        with:
+          needs: ${{ toJSON(needs) }}
+          allow-skipped: ${{ github.ref != 'refs/heads/main' }}
