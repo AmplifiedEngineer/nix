@@ -28,7 +28,7 @@ jobs:
       issues: write # keeps the "main is red" issue
     steps:
       - id: rerun
-        uses: AmplifiedEngineer/workflows/ci/rerun@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
-      - uses: AmplifiedEngineer/workflows/ci/main-status@b536ce06b3f6c86e044df7d692cbef1cc39db245 # v0.7.0
+        uses: AmplifiedEngineer/workflows/ci/rerun@049197f8b8458724343f414789b1269378b7619a # v0.8.1
+      - uses: AmplifiedEngineer/workflows/ci/main-status@049197f8b8458724343f414789b1269378b7619a # v0.8.1
         with:
           reran: ${{ steps.rerun.outputs.reran }}
