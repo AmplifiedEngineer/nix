@@ -17,7 +17,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.changes.outputs.run }}
+    steps:
+      - name: Check what changed
+        id: changes
+        uses: AmplifiedEngineer/workflows/ci/changes@06b118945b420c5065e79598c45f1cee1db84e5b # v0.3.0
+
   build:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
