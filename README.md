@@ -5,7 +5,6 @@ Nix flake for the [amplifiedengineer/playbook](https://github.com/amplifiedengin
 | Output | Run | What it is |
 |---|---|---|
 | `playbook` | `nix run github:amplifiedengineer/nix#playbook` | The Claude Code plugin toolkit and its binary. |
-| `pbtop` | `nix run github:amplifiedengineer/nix#pbtop` | The token and cost dashboard. |
 
 ## Install
 
@@ -13,11 +12,11 @@ Nix flake for the [amplifiedengineer/playbook](https://github.com/amplifiedengin
 nix profile install github:amplifiedengineer/nix#playbook
 ```
 
-Upgrade with `nix profile upgrade playbook`. You do not need `pbtop` if you have `playbook`, because `playbook usage` runs the same code.
+Upgrade with `nix profile upgrade playbook`. playbook 0.46.0 removed `pbtop`. The flake has no `pbtop` output.
 
 ## What the flake does
 
-The flake fetches the prebuilt release binary for `x86_64-linux`, `aarch64-linux` or `aarch64-darwin` and checks it against a fixed hash. It does not build from source. `pbtop` is the same binary installed under that name, which starts the dashboard.
+The flake fetches the prebuilt release binary for `x86_64-linux`, `aarch64-linux` or `aarch64-darwin` and checks it against a fixed hash. It does not build from source.
 
 The `pbdoc` document converter is not part of the flake. Use Homebrew or `install.sh` if you need `playbook doc`.
 

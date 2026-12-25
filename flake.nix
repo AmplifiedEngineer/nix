@@ -4,7 +4,6 @@
 # The playbook binary from the GitHub release, checked against a fixed hash.
 #
 #   nix run github:amplifiedengineer/nix#playbook -- --version
-#   nix run github:amplifiedengineer/nix#pbtop
 #   nix profile install github:amplifiedengineer/nix#playbook
 #
 # The release workflow of amplifiedengineer/playbook rewrites the releases
@@ -36,9 +35,6 @@
       systems = builtins.attrNames targets;
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
 
-      # One binary, two names: playbook starts the usage dashboard when it is
-      # run as pbtop, so the pbtop package installs the same file under that
-      # name and needs no hash of its own.
       package = name: system: pkgs:
         pkgs.stdenvNoCC.mkDerivation {
           pname = name;
@@ -64,9 +60,7 @@
           '';
 
           meta = {
-            description = if name == "pbtop"
-              then "Token and cost dashboard for Claude Code"
-              else "An engineering playbook for Claude Code";
+            description = "An engineering playbook for Claude Code";
             homepage = "https://github.com/amplifiedengineer/playbook";
             license = nixpkgs.lib.licenses.asl20;
             mainProgram = name;
@@ -78,7 +72,6 @@
     {
       packages = forAllSystems (system: pkgs: rec {
         playbook = package "playbook" system pkgs;
-        pbtop = package "pbtop" system pkgs;
         default = playbook;
       });
 
@@ -86,10 +79,6 @@
         playbook = {
           type = "app";
           program = "${self.packages.${system}.playbook}/bin/playbook";
-        };
-        pbtop = {
-          type = "app";
-          program = "${self.packages.${system}.pbtop}/bin/pbtop";
         };
         default = playbook;
       });
