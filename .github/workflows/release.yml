@@ -19,7 +19,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SOURCE_REPO: amplifiedengineer/aetop
+  # The attestation check compares this name with upper and lower case.
+  SOURCE_REPO: AmplifiedEngineer/aetop
   FILE: aetop.json
 
 jobs:
