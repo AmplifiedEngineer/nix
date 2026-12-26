@@ -1,11 +1,11 @@
 # nix
 
-Nix flake for [playbook](https://github.com/amplifiedengineer/playbook) and [aetop](https://github.com/amplifiedengineer/aetop).
+Nix flake for [playbook](https://github.com/amplifiedengineer/playbook) and [AE Agent Budget Dashboard](https://github.com/amplifiedengineer/aetop) (`aetop`).
 
 | Output | Run | What it is |
 |---|---|---|
 | `playbook` | `nix run github:amplifiedengineer/nix#playbook` | The Claude Code plugin toolkit and its binary. |
-| `aetop` | `nix run github:amplifiedengineer/nix#aetop` | Terminal dashboard of Claude Code and Codex usage. |
+| `aetop` | `nix run github:amplifiedengineer/nix#aetop` | AE Agent Budget Dashboard: the terminal dashboard of Claude Code and Codex usage. |
 
 ## Install
 
