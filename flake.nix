@@ -98,7 +98,7 @@
           '';
 
           meta = {
-            description = "Terminal dashboard of Claude Code and Codex usage";
+            description = "AE Agent Budget Dashboard for Claude Code and Codex";
             homepage = "https://github.com/amplifiedengineer/aetop";
             license = nixpkgs.lib.licenses.asl20;
             mainProgram = "aetop";
