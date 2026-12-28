@@ -22,10 +22,10 @@
     let
       # The version and the SRI hash of the release binary of each system.
       releases = {
-        version = "0.45.0";
-        x86_64-linux = "sha256-ps5m3tD7hHNdRAsBNKY7zf5ruFXozcLHXyURPQSo7IE=";
-        aarch64-linux = "sha256-R6I8NnJWsJdTDvg9hFRAws2NTyRg15NtTEYenkRMxi4=";
-        aarch64-darwin = "sha256-Wtw911qga56FvCfoqOQXcQ+Dx1BbBCy6jH7+axfnjjQ=";
+        version = "0.46.0";
+        x86_64-linux = "sha256-Y4WPEzKTQhYbx6Vrz9MGoGMYVjzrwFFxHuOoIPRIU5c=";
+        aarch64-linux = "sha256-GhrkISMzJ9HgUkfPSvAoBZ/DgI6vTrjaHDiPP8qlK+Q=";
+        aarch64-darwin = "sha256-tAnrqDVrtKP9JRMJhNtSxHxMkPhaAH3KrsuRBzjkCVo=";
       };
 
       aetopRelease = nixpkgs.lib.importJSON ./aetop.json;
