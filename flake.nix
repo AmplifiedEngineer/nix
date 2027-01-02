@@ -11,8 +11,8 @@
 # The release workflow of amplifiedengineer/playbook rewrites the releases
 # block below after each release (scripts/render-flake.sh in that repository)
 # and opens a pull request here for it. Nothing else in this file is touched
-# by it. The aetop version and hashes are in aetop.json, which
-# .github/workflows/release.yml writes.
+# by it. The aetop version and hashes are in aetop.json, which the aetop
+# release workflow writes.
 {
   description = "playbook and aetop: tools for Claude Code and Codex";
 
