@@ -34,7 +34,8 @@ sri_of() {
 x86_64_linux="$(sri_of x86_64-unknown-linux-musl)"
 aarch64_linux="$(sri_of aarch64-unknown-linux-musl)"
 aarch64_darwin="$(sri_of aarch64-apple-darwin)"
+x86_64_darwin="$(sri_of x86_64-apple-darwin)"
 
-json="$(jq -n --arg v "$version" --arg xl "$x86_64_linux" --arg al "$aarch64_linux" --arg ad "$aarch64_darwin" \
-  '{version: $v, hashes: {"x86_64-linux": $xl, "aarch64-linux": $al, "aarch64-darwin": $ad}}')"
+json="$(jq -n --arg v "$version" --arg xl "$x86_64_linux" --arg al "$aarch64_linux" --arg ad "$aarch64_darwin" --arg xd "$x86_64_darwin" \
+  '{version: $v, hashes: {"x86_64-linux": $xl, "aarch64-linux": $al, "aarch64-darwin": $ad, "x86_64-darwin": $xd}}')"
 printf '%s\n' "$json" > "$out"

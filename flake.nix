@@ -26,6 +26,9 @@
         x86_64-linux = "sha256-payishMkrfrJCYKZIfO38UVdioaMro4pecCB4ablqMM=";
         aarch64-linux = "sha256-b0SHsdy5Ty5V0i74+rOqZER6MhzpS82r7lH8e7KKH7s=";
         aarch64-darwin = "sha256-vYe26ZC1QAkPdYDntJm/0Rlb9zXdpjF9PhsHuVniIKQ=";
+        # Placeholder until the first playbook release with an Intel Mac binary. The release
+        # workflow rewrites it. Version 0.46.1 has no such binary.
+        x86_64-darwin = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
       };
 
       aetopRelease = nixpkgs.lib.importJSON ./aetop.json;
@@ -35,6 +38,7 @@
         x86_64-linux = "x86_64-unknown-linux-musl";
         aarch64-linux = "aarch64-unknown-linux-musl";
         aarch64-darwin = "aarch64-apple-darwin";
+        x86_64-darwin = "x86_64-apple-darwin";
       };
 
       systems = builtins.attrNames targets;
