@@ -3,6 +3,7 @@
   "hashes": {
     "x86_64-linux": "sha256-szG5rGcORs26sX4m1JSaDwlqNk6Q9PxW5lWzdtebX+g=",
     "aarch64-linux": "sha256-8PANvcnuweS+E6ura7rxROQEQXU3Tp0YgduMGCRB33k=",
-    "aarch64-darwin": "sha256-vJROr6x92rlnZH7q3Cw9NSt7C7RAn6K4xN/JyAAxiW0="
+    "aarch64-darwin": "sha256-vJROr6x92rlnZH7q3Cw9NSt7C7RAn6K4xN/JyAAxiW0=",
+    "x86_64-darwin": "sha256-VmvaggFtVuFSIVRLM8J9/TJDuYEOyK2iEKyaRc3vzgk="
   }
 }
