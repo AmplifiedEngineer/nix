@@ -20,7 +20,7 @@ Install aetop before you run `aetop setup`. Setup writes the path of `aetop` int
 
 ## What the flake does
 
-The flake fetches the prebuilt release binary for `x86_64-linux`, `aarch64-linux`, `aarch64-darwin` or `x86_64-darwin` and checks it against a fixed hash. It does not build from source.
+The flake fetches the prebuilt release binary for `x86_64-linux`, `aarch64-linux` or `aarch64-darwin` and checks it against a fixed hash. It does not build from source.
 
 The `pbdoc` document converter is not part of the flake. Use Homebrew or `install.sh` if you need `playbook doc`.
 
